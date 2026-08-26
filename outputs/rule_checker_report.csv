@@ -1,0 +1,33 @@
+case_id,category,checks_triggered,findings
+C001,VLAN,none,No deterministic rule matched (needs AI/human review)
+C002,VLAN,none,No deterministic rule matched (needs AI/human review)
+C003,VLAN,missing_vlan_or_relay,[missing_vlan_or_relay] VLAN shows 'act/unsup' state - VLAN not actively created on this switch.
+C004,VLAN,none,No deterministic rule matched (needs AI/human review)
+C005,DHCP,none,No deterministic rule matched (needs AI/human review)
+C006,DHCP,none,No deterministic rule matched (needs AI/human review)
+C007,DHCP,wrong_mask,[wrong_mask] DHCP scope prefix is /28 or smaller - likely too small for the described host count (pool exhaustion risk).
+C008,DHCP,none,No deterministic rule matched (needs AI/human review)
+C009,DNS,none,No deterministic rule matched (needs AI/human review)
+C010,DNS,none,No deterministic rule matched (needs AI/human review)
+C011,DNS,acl_block,[acl_block] ACL deny statement present: 'deny udp any any eq 53'
+C012,DNS,none,No deterministic rule matched (needs AI/human review)
+C013,Routing,none,No deterministic rule matched (needs AI/human review)
+C014,Routing,none,No deterministic rule matched (needs AI/human review)
+C015,Routing,missing_route,[missing_route] Expected static route is absent from the routing table (recursive lookup likely failing).
+C016,Routing,missing_route,[missing_route] No default route / gateway of last resort configured.
+C017,ACL,acl_block,[acl_block] ACL deny statement present: 'deny ip 192.168.10.0 0.0.0.255 any'
+C018,ACL,none,No deterministic rule matched (needs AI/human review)
+C019,ACL,acl_block,[acl_block] ACL deny statement present: 'deny ip any any' | [acl_block] ACL has deny statement(s) with no trailing 'permit ip any any' - risk of unintended implicit deny-all.
+C020,ACL,acl_block,[acl_block] ACL deny statement present: 'deny tcp any any eq 23' | [acl_block] ACL deny statement present: 'deny udp any any eq 161' | [acl_block] ACL has deny statement(s) with no trailing 'permit ip any any' - risk of unintended implicit deny-all.
+C021,NAT,nat_issue,[nat_issue] 'ip nat outside' missing on the ISP-facing interface.
+C022,NAT,nat_issue,[nat_issue] High NAT translation count detected - possible pool/table exhaustion.
+C023,NAT,nat_issue,[nat_issue] Static NAT port-forward rule present - verify internal service is actually listening on the mapped port.
+C024,NAT,none,No deterministic rule matched (needs AI/human review)
+C025,Wireless,none,No deterministic rule matched (needs AI/human review)
+C026,Wireless,none,No deterministic rule matched (needs AI/human review)
+C027,Wireless,missing_vlan_or_relay,[missing_vlan_or_relay] No DHCP relay ('ip helper-address') configured for this VLAN sub-interface.
+C028,Wireless,none,No deterministic rule matched (needs AI/human review)
+C029,Interface,interface_down,[interface_down] Interface FastEthernet0/8 is administratively down (needs 'no shutdown').
+C030,Interface,interface_down,[interface_down] Interface Serial0/0/0 is up/line-protocol-down (encapsulation/clocking/keepalive mismatch). | [interface_down] Interface Serial0/0/0 is up/line-protocol-down (encapsulation/clocking/keepalive mismatch).
+C031,Interface,none,No deterministic rule matched (needs AI/human review)
+C032,Interface,duplicate_ip,"[duplicate_ip] Duplicate IP 192.168.10.50 assigned to PC1, PC2"

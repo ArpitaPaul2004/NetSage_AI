@@ -1,0 +1,62 @@
+[
+  {
+    "case_id": "C005",
+    "root_cause": "DHCP pool is scoped to 192.168.10.0/24, which likely does not match the client subnet described in the symptom/topology note.",
+    "osi_layer": "Layer 3",
+    "confidence": "High",
+    "evidence": "show ip dhcp pool: 'Network: 192.168.10.0 /24'",
+    "next_command": "show run interface (client-facing VLAN sub-interface)",
+    "fix_steps": [
+      "Confirm the correct client subnet from the VLAN sub-interface config",
+      "Enter DHCP pool config and correct the network statement",
+      "Add ip dhcp excluded-address for the gateway/static addresses",
+      "Have a client release/renew and verify with show ip dhcp binding"
+    ],
+    "matched_rule": "pool_network_mismatch"
+  },
+  {
+    "case_id": "C017",
+    "root_cause": "An ACL explicitly denies traffic from 192.168.10.0 before any permit statement is reached, blocking that source entirely.",
+    "osi_layer": "Layer 3/4",
+    "confidence": "High",
+    "evidence": "show access-lists: 'deny ip 192.168.10.0 ... any' appears before the permit line",
+    "next_command": "show access-lists",
+    "fix_steps": [
+      "Identify where the ACL is applied (interface + direction)",
+      "Reorder or remove the deny line, or add a targeted permit above it",
+      "Re-apply and verify with show access-lists (watch match counters)",
+      "Re-test connectivity from the affected source"
+    ],
+    "matched_rule": "deny_before_permit"
+  },
+  {
+    "case_id": "C021",
+    "root_cause": "The ISP-facing interface is missing 'ip nat outside', so NAT translation never triggers even though 'ip nat inside' is configured on the LAN side.",
+    "osi_layer": "Layer 3",
+    "confidence": "High",
+    "evidence": "show run: '(no ip nat outside)' noted on the ISP-facing interface",
+    "next_command": "show ip nat statistics",
+    "fix_steps": [
+      "Enter config for the ISP-facing interface",
+      "Add: ip nat outside",
+      "Verify NAT config with show ip nat statistics",
+      "Re-test internet access from an internal host"
+    ],
+    "matched_rule": "nat_outside_missing"
+  },
+  {
+    "case_id": "C025",
+    "root_cause": "The AP's configured pre-shared key ('wrongkey123') does not match the key users are entering, causing authentication failures.",
+    "osi_layer": "Layer 2",
+    "confidence": "High",
+    "evidence": "show running-config: 'wpa-psk ascii 0 wrongkey123'",
+    "next_command": "show running-config | include wpa",
+    "fix_steps": [
+      "Decide on the correct shared key",
+      "Reconfigure the AP: wpa-psk ascii 0 <correct_key>",
+      "Communicate the correct key to users",
+      "Re-test client association and authentication"
+    ],
+    "matched_rule": "psk_mismatch"
+  }
+]

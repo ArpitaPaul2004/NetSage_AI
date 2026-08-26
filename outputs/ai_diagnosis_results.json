@@ -1,0 +1,478 @@
+[
+  {
+    "case_id": "C001",
+    "root_cause": "Port Fa0/1, is assigned to VLAN 3, which appears inconsistent with the VLAN the device is expected to be on based on the symptom.",
+    "osi_layer": "Layer 2",
+    "confidence": "Medium",
+    "evidence": "show vlan brief / show interfaces status: port Fa0/1, listed under VLAN 3",
+    "next_command": "show vlan brief",
+    "fix_steps": [
+      "Identify the correct target VLAN for the port",
+      "Enter interface config mode for the port",
+      "Run: switchport access vlan <correct_vlan_id>",
+      "Verify with show vlan brief"
+    ],
+    "matched_rule": "access_vlan_mismatch"
+  },
+  {
+    "case_id": "C002",
+    "root_cause": "The trunk's allowed-VLAN list (1,10) does not include a VLAN referenced elsewhere in the case, so that VLAN's traffic is dropped at the trunk.",
+    "osi_layer": "Layer 2",
+    "confidence": "High",
+    "evidence": "show interfaces trunk output: allowed VLANs are '1,10'",
+    "next_command": "show interfaces trunk",
+    "fix_steps": [
+      "Enter interface config for the trunk port",
+      "Run: switchport trunk allowed vlan add <missing_vlan_id>",
+      "Verify with show interfaces trunk",
+      "Re-test connectivity for the affected VLAN"
+    ],
+    "matched_rule": "trunk_vlan_not_allowed"
+  },
+  {
+    "case_id": "C003",
+    "root_cause": "Port Fa0/5, is assigned to VLAN 6, which appears inconsistent with the VLAN the device is expected to be on based on the symptom.",
+    "osi_layer": "Layer 2",
+    "confidence": "Medium",
+    "evidence": "show vlan brief / show interfaces status: port Fa0/5, listed under VLAN 6",
+    "next_command": "show vlan brief",
+    "fix_steps": [
+      "Identify the correct target VLAN for the port",
+      "Enter interface config mode for the port",
+      "Run: switchport access vlan <correct_vlan_id>",
+      "Verify with show vlan brief"
+    ],
+    "matched_rule": "access_vlan_mismatch"
+  },
+  {
+    "case_id": "C004",
+    "root_cause": "Router sub-interface GigabitEthernet0/0.10 has no IP address configured, so it cannot act as a default gateway.",
+    "osi_layer": "Layer 3",
+    "confidence": "High",
+    "evidence": "show ip interface brief: 'GigabitEthernet0/0.10  unassigned'",
+    "next_command": "show run interface GigabitEthernet0/0.10",
+    "fix_steps": [
+      "Enter interface config: interface GigabitEthernet0/0.10",
+      "Assign the correct IP address and mask with 'ip address'",
+      "Ensure 'encapsulation dot1Q <id>' is present",
+      "Verify with show ip interface brief"
+    ],
+    "matched_rule": "subinterface_no_ip"
+  },
+  {
+    "case_id": "C005",
+    "root_cause": "DHCP pool is scoped to 192.168.10.0/24, which likely does not match the client subnet described in the symptom/topology note.",
+    "osi_layer": "Layer 3",
+    "confidence": "High",
+    "evidence": "show ip dhcp pool: 'Network: 192.168.10.0 /24'",
+    "next_command": "show run interface (client-facing VLAN sub-interface)",
+    "fix_steps": [
+      "Confirm the correct client subnet from the VLAN sub-interface config",
+      "Enter DHCP pool config and correct the network statement",
+      "Add ip dhcp excluded-address for the gateway/static addresses",
+      "Have a client release/renew and verify with show ip dhcp binding"
+    ],
+    "matched_rule": "pool_network_mismatch"
+  },
+  {
+    "case_id": "C006",
+    "root_cause": "Unable to pinpoint a specific root cause from the given evidence for this DHCP issue; symptom pattern is not conclusive from the show output alone.",
+    "osi_layer": "Unknown",
+    "confidence": "Low",
+    "evidence": "No matching evidence pattern found in the provided show-command output.",
+    "next_command": "show ip dhcp pool",
+    "fix_steps": [
+      "Gather more show-command evidence before proposing a fix",
+      "Escalate to a human reviewer for manual diagnosis"
+    ],
+    "matched_rule": "none"
+  },
+  {
+    "case_id": "C007",
+    "root_cause": "DHCP pool is scoped to 192.168.10.0/28, which likely does not match the client subnet described in the symptom/topology note.",
+    "osi_layer": "Layer 3",
+    "confidence": "High",
+    "evidence": "show ip dhcp pool: 'Network: 192.168.10.0 /28'",
+    "next_command": "show run interface (client-facing VLAN sub-interface)",
+    "fix_steps": [
+      "Confirm the correct client subnet from the VLAN sub-interface config",
+      "Enter DHCP pool config and correct the network statement",
+      "Add ip dhcp excluded-address for the gateway/static addresses",
+      "Have a client release/renew and verify with show ip dhcp binding"
+    ],
+    "matched_rule": "pool_network_mismatch"
+  },
+  {
+    "case_id": "C008",
+    "root_cause": "Unable to pinpoint a specific root cause from the given evidence for this DHCP issue; symptom pattern is not conclusive from the show output alone.",
+    "osi_layer": "Unknown",
+    "confidence": "Low",
+    "evidence": "No matching evidence pattern found in the provided show-command output.",
+    "next_command": "show ip dhcp pool",
+    "fix_steps": [
+      "Gather more show-command evidence before proposing a fix",
+      "Escalate to a human reviewer for manual diagnosis"
+    ],
+    "matched_rule": "none"
+  },
+  {
+    "case_id": "C009",
+    "root_cause": "DNS query to the configured server times out; the DNS service itself is not answering (server down or zone/records missing), even though the server address is reachable in config.",
+    "osi_layer": "Layer 7",
+    "confidence": "Medium",
+    "evidence": "nslookup output: '*** Request timed out'",
+    "next_command": "ping <dns_server_ip>",
+    "fix_steps": [
+      "Ping the DNS server to rule out a reachability problem",
+      "On the DNS server, verify the DNS service is running",
+      "Verify the requested zone/record exists",
+      "Re-test nslookup from the client"
+    ],
+    "matched_rule": "dns_generic_timeout"
+  },
+  {
+    "case_id": "C010",
+    "root_cause": "Client received no DNS server address (0.0.0.0), most likely because the DHCP pool has no 'dns-server' option configured.",
+    "osi_layer": "Layer 7",
+    "confidence": "Medium",
+    "evidence": "ipconfig /all: 'DNS Servers: 0.0.0.0'",
+    "next_command": "show ip dhcp pool",
+    "fix_steps": [
+      "Enter DHCP pool config mode for the affected pool",
+      "Add: dns-server <dns_server_ip>",
+      "Release/renew on the client",
+      "Verify with ipconfig /all showing the correct DNS server"
+    ],
+    "matched_rule": "dns_zero_assigned"
+  },
+  {
+    "case_id": "C011",
+    "root_cause": "An extended ACL explicitly denies UDP port 53 (DNS), blocking name resolution for the affected segment.",
+    "osi_layer": "Layer 4",
+    "confidence": "High",
+    "evidence": "show access-lists: '10 deny udp any any eq 53'",
+    "next_command": "show access-lists",
+    "fix_steps": [
+      "Identify where the ACL is applied (show ip interface | include access list)",
+      "Edit the ACL to permit UDP/TCP 53 to the DNS server before the deny",
+      "Re-apply / verify with show access-lists (check match counters)",
+      "Re-test nslookup from an affected client"
+    ],
+    "matched_rule": "acl_blocks_dns"
+  },
+  {
+    "case_id": "C012",
+    "root_cause": "The configured DNS server (192.168.1.53) is unreachable, so name resolution fails or is delayed.",
+    "osi_layer": "Layer 3",
+    "confidence": "Medium",
+    "evidence": "ping 192.168.1.53 \u2014 'Request timed out'",
+    "next_command": "traceroute 192.168.1.53",
+    "fix_steps": [
+      "Verify the DNS server host is powered on and reachable",
+      "Check routing/ACLs between the client segment and the DNS server",
+      "If primary is down, confirm secondary DNS is correctly configured as a fallback",
+      "Re-test nslookup once the server responds to ping"
+    ],
+    "matched_rule": "dns_unreachable"
+  },
+  {
+    "case_id": "C013",
+    "root_cause": "The routing table only shows directly connected subnets; the destination subnet referenced in the symptom has no route (static or dynamic) installed.",
+    "osi_layer": "Layer 3",
+    "confidence": "Medium",
+    "evidence": "show ip route lists only 'directly connected' entries, no route to the target subnet",
+    "next_command": "show ip route",
+    "fix_steps": [
+      "Confirm the missing destination subnet",
+      "Add a static route (ip route <net> <mask> <next-hop>) or fix the routing protocol config",
+      "Verify with show ip route",
+      "Re-test connectivity end to end"
+    ],
+    "matched_rule": "missing_route"
+  },
+  {
+    "case_id": "C014",
+    "root_cause": "No OSPF neighbor has formed; the neighboring router likely never advertised its LAN network into OSPF area 0 with a matching network statement.",
+    "osi_layer": "Layer 3",
+    "confidence": "Medium",
+    "evidence": "show ip ospf neighbor returns no output \u2014 no adjacency formed",
+    "next_command": "show ip protocols",
+    "fix_steps": [
+      "On both routers, verify 'network <ip> <wildcard> area <id>' covers the correct interfaces",
+      "Check that area IDs match on both sides",
+      "Verify interface state is up/up with show ip interface brief",
+      "Confirm adjacency forms with show ip ospf neighbor"
+    ],
+    "matched_rule": "ospf_no_neighbor"
+  },
+  {
+    "case_id": "C015",
+    "root_cause": "Static route to 192.168.30.0 points to next-hop 192.168.100.2, which does not appear as a directly connected/reachable network, so the route fails recursive lookup and isn't installed.",
+    "osi_layer": "Layer 3",
+    "confidence": "Medium",
+    "evidence": "show run: 'ip route 192.168.30.0 255.255.255.0 192.168.100.2', absent from show ip route static",
+    "next_command": "show ip route 192.168.100.2",
+    "fix_steps": [
+      "Verify the next-hop address is on a directly connected interface",
+      "Correct the next-hop or point the route to an exit interface instead",
+      "Verify with show ip route static that the route is now installed",
+      "Re-test connectivity to the destination subnet"
+    ],
+    "matched_rule": "unreachable_next_hop"
+  },
+  {
+    "case_id": "C016",
+    "root_cause": "No default route / gateway of last resort is configured on the edge router, so internal subnets have no path to the internet.",
+    "osi_layer": "Layer 3",
+    "confidence": "High",
+    "evidence": "show ip route: 'Gateway of last resort is not set'",
+    "next_command": "show ip route",
+    "fix_steps": [
+      "On the edge router, add a default route: ip route 0.0.0.0 0.0.0.0 <isp_next_hop>",
+      "If using OSPF, alternatively configure default-information originate",
+      "Verify with show ip route (gateway of last resort should now be set)",
+      "Re-test internet connectivity from internal hosts"
+    ],
+    "matched_rule": "no_default_route"
+  },
+  {
+    "case_id": "C017",
+    "root_cause": "An ACL explicitly denies traffic from 192.168.10.0 before any permit statement is reached, blocking that source entirely.",
+    "osi_layer": "Layer 3/4",
+    "confidence": "High",
+    "evidence": "show access-lists: 'deny ip 192.168.10.0 ... any' appears before the permit line",
+    "next_command": "show access-lists",
+    "fix_steps": [
+      "Identify where the ACL is applied (interface + direction)",
+      "Reorder or remove the deny line, or add a targeted permit above it",
+      "Re-apply and verify with show access-lists (watch match counters)",
+      "Re-test connectivity from the affected source"
+    ],
+    "matched_rule": "deny_before_permit"
+  },
+  {
+    "case_id": "C018",
+    "root_cause": "VTY lines are restricted by access-class 10, which only permits a specific host \u2014 the admin device attempting to connect is not in that list.",
+    "osi_layer": "Layer 4",
+    "confidence": "Medium",
+    "evidence": "show run: 'access-class 10 in' under line vty 0 4",
+    "next_command": "show access-lists 10",
+    "fix_steps": [
+      "Check the standard ACL referenced by the access-class",
+      "Add the admin host/subnet to the permitted list",
+      "Verify with show access-lists",
+      "Re-test Telnet/SSH from the admin device"
+    ],
+    "matched_rule": "vty_access_class_too_narrow"
+  },
+  {
+    "case_id": "C019",
+    "root_cause": "The ACL only explicitly permits TCP 80 and 443; any other port used by the application is not covered and hits the trailing deny.",
+    "osi_layer": "Layer 4",
+    "confidence": "Medium",
+    "evidence": "show access-lists shows only 'permit tcp any any eq 80' and 'eq 443'",
+    "next_command": "show access-lists",
+    "fix_steps": [
+      "Identify the actual port the application uses",
+      "Add a permit line for that specific TCP port above the deny",
+      "Re-apply and verify with show access-lists",
+      "Re-test the application from the client"
+    ],
+    "matched_rule": "port_not_permitted"
+  },
+  {
+    "case_id": "C020",
+    "root_cause": "The ACL contains only deny statements with no trailing 'permit ip any any', so it falls through to the implicit deny-all and blocks all traffic, not just the intended ports.",
+    "osi_layer": "Layer 3/4",
+    "confidence": "High",
+    "evidence": "show access-lists shows only deny entries, no permit statement present",
+    "next_command": "show access-lists",
+    "fix_steps": [
+      "Add an explicit 'permit ip any any' as the final line of the ACL",
+      "Re-apply the ACL to the interface",
+      "Verify previously-working traffic resumes",
+      "Confirm the originally intended ports are still blocked"
+    ],
+    "matched_rule": "acl_no_trailing_permit"
+  },
+  {
+    "case_id": "C021",
+    "root_cause": "The ISP-facing interface is missing 'ip nat outside', so NAT translation never triggers even though 'ip nat inside' is configured on the LAN side.",
+    "osi_layer": "Layer 3",
+    "confidence": "High",
+    "evidence": "show run: '(no ip nat outside)' noted on the ISP-facing interface",
+    "next_command": "show ip nat statistics",
+    "fix_steps": [
+      "Enter config for the ISP-facing interface",
+      "Add: ip nat outside",
+      "Verify NAT config with show ip nat statistics",
+      "Re-test internet access from an internal host"
+    ],
+    "matched_rule": "nat_outside_missing"
+  },
+  {
+    "case_id": "C022",
+    "root_cause": "NAT translation table is exhausted (512 active translations), likely because the ACL matching translatable traffic is too broad or the pool is undersized for the user count.",
+    "osi_layer": "Layer 3",
+    "confidence": "Medium",
+    "evidence": "show ip nat statistics: 'Total active translations: 512'",
+    "next_command": "show ip nat translations",
+    "fix_steps": [
+      "Review the ACL used for NAT overload \u2014 tighten it if too broad",
+      "Increase the NAT pool size or confirm PAT overload is enabled",
+      "Clear stale translations: clear ip nat translation *",
+      "Monitor with show ip nat statistics"
+    ],
+    "matched_rule": "nat_pool_exhausted"
+  },
+  {
+    "case_id": "C023",
+    "root_cause": "Static NAT forwards public port 8080 to 192.168.1.10:80; if the internal service isn't actually listening on port 80, forwarding will still fail even though the NAT rule looks correct.",
+    "osi_layer": "Layer 4",
+    "confidence": "Medium",
+    "evidence": "show run: 'ip nat inside source static tcp 192.168.1.10 80 203.0.113.5 8080'",
+    "next_command": "show ip nat translations",
+    "fix_steps": [
+      "Confirm which port the internal service actually listens on",
+      "Correct the static NAT rule's internal port to match, or reconfigure the service port",
+      "Verify with show ip nat translations while testing from outside",
+      "Re-test the port-forwarded connection from an external host"
+    ],
+    "matched_rule": "nat_static_port_forward"
+  },
+  {
+    "case_id": "C024",
+    "root_cause": "One VLAN sub-interface has 'ip nat inside' configured while another (newer) one does not, so traffic from the missing sub-interface is routed but never translated.",
+    "osi_layer": "Layer 3",
+    "confidence": "Medium",
+    "evidence": "show run | include ip nat inside lists some but not all VLAN sub-interfaces",
+    "next_command": "show run | include ip nat",
+    "fix_steps": [
+      "Identify the sub-interface missing 'ip nat inside'",
+      "Enter its interface config and add: ip nat inside",
+      "Verify with show ip nat statistics",
+      "Re-test internet access from that VLAN"
+    ],
+    "matched_rule": "nat_inside_missing_subinterface"
+  },
+  {
+    "case_id": "C025",
+    "root_cause": "The AP's configured pre-shared key ('wrongkey123') does not match the key users are entering, causing authentication failures.",
+    "osi_layer": "Layer 2",
+    "confidence": "High",
+    "evidence": "show running-config: 'wpa-psk ascii 0 wrongkey123'",
+    "next_command": "show running-config | include wpa",
+    "fix_steps": [
+      "Decide on the correct shared key",
+      "Reconfigure the AP: wpa-psk ascii 0 <correct_key>",
+      "Communicate the correct key to users",
+      "Re-test client association and authentication"
+    ],
+    "matched_rule": "psk_mismatch"
+  },
+  {
+    "case_id": "C026",
+    "root_cause": "The AP's wired uplink port is on VLAN 10 (internal) instead of the intended guest VLAN 40, so guest wireless traffic lands directly on the internal LAN.",
+    "osi_layer": "Layer 2",
+    "confidence": "High",
+    "evidence": "show run: uplink port 'switchport access vlan 10' but intended VLAN is 40",
+    "next_command": "show run interface (AP uplink port)",
+    "fix_steps": [
+      "Enter interface config for the AP's uplink switch port",
+      "Correct the VLAN: switchport access vlan 40",
+      "Verify guest traffic can no longer reach internal subnets",
+      "Confirm with show vlan brief and an ACL/isolation test"
+    ],
+    "matched_rule": "guest_vlan_leak"
+  },
+  {
+    "case_id": "C027",
+    "root_cause": "Missing 'ip helper-address' on the wireless client VLAN sub-interface, so DHCP requests from wireless clients never reach the DHCP server.",
+    "osi_layer": "Layer 3",
+    "confidence": "High",
+    "evidence": "show run: '(no ip helper-address line)' on the wireless VLAN sub-interface",
+    "next_command": "show run interface (wireless VLAN sub-interface)",
+    "fix_steps": [
+      "Enter the wireless VLAN sub-interface config",
+      "Add: ip helper-address <dhcp_server_ip>",
+      "Have a client reconnect and check for a lease",
+      "Verify with show ip dhcp binding"
+    ],
+    "matched_rule": "wifi_no_helper"
+  },
+  {
+    "case_id": "C028",
+    "root_cause": "AP1 and AP2 are both configured on channel 6, causing co-channel interference in the overlapping coverage area.",
+    "osi_layer": "Layer 1/2",
+    "confidence": "Medium",
+    "evidence": "show controllers dot11radio0 on both APs report channel 6",
+    "next_command": "show controllers dot11radio0 | include Channel  (on all nearby APs)",
+    "fix_steps": [
+      "Survey all APs' current channels",
+      "Reassign to a non-overlapping channel plan (e.g., 1/6/11 on 2.4GHz)",
+      "Apply new channel config per AP",
+      "Monitor client throughput/drops after the change"
+    ],
+    "matched_rule": "channel_overlap"
+  },
+  {
+    "case_id": "C029",
+    "root_cause": "The interface is administratively shut down and needs 'no shutdown' to bring it up.",
+    "osi_layer": "Layer 1",
+    "confidence": "High",
+    "evidence": "show interfaces output: 'administratively down, line protocol is down'",
+    "next_command": "show interfaces",
+    "fix_steps": [
+      "Enter interface configuration mode for the affected port",
+      "Run: no shutdown",
+      "Verify with show interfaces (should show 'up, up')",
+      "Re-test connectivity to/from the device on that port"
+    ],
+    "matched_rule": "admin_down"
+  },
+  {
+    "case_id": "C030",
+    "root_cause": "Interface is physically up but line protocol is down on both ends \u2014 typically an encapsulation mismatch (e.g. HDLC vs PPP) or missing clock rate on the DCE side.",
+    "osi_layer": "Layer 2",
+    "confidence": "Medium",
+    "evidence": "show interfaces on both routers: 'is up, line protocol is down'",
+    "next_command": "show controllers serial (to identify DCE/DTE and check clock rate)",
+    "fix_steps": [
+      "Check encapsulation matches on both ends: show run interface <serial_if>",
+      "Set matching encapsulation (e.g., encapsulation ppp on both sides)",
+      "On the DCE end, verify/set 'clock rate <speed>'",
+      "Verify with show interfaces (line protocol should come up)"
+    ],
+    "matched_rule": "serial_up_down"
+  },
+  {
+    "case_id": "C031",
+    "root_cause": "Spanning Tree Protocol is not active on the VLAN, so a physical loop is not being blocked, causing broadcast storms / MAC flapping.",
+    "osi_layer": "Layer 2",
+    "confidence": "Medium",
+    "evidence": "show spanning-tree vlan output: 'not enabled on VLAN 10'",
+    "next_command": "show spanning-tree vlan 10",
+    "fix_steps": [
+      "Enable STP on the switch/VLAN if globally disabled",
+      "Verify STP mode (PVST+/RSTP) is consistent across switches",
+      "Identify and remove/document the redundant physical link, or let STP block it",
+      "Verify with show spanning-tree vlan (one port should show blocking)"
+    ],
+    "matched_rule": "stp_disabled"
+  },
+  {
+    "case_id": "C032",
+    "root_cause": "PC1 and PC2 are both statically configured with 192.168.10.50, causing a duplicate IP address conflict.",
+    "osi_layer": "Layer 3",
+    "confidence": "High",
+    "evidence": "ipconfig on both PCs shows IPv4 Address: 192.168.10.50",
+    "next_command": "arp -a (on an affected host, to see conflicting MAC)",
+    "fix_steps": [
+      "Identify which host should keep the original address",
+      "Reassign a unique static IP to the other host (or move both to DHCP)",
+      "Clear ARP caches on affected hosts",
+      "Verify connectivity with ping / ipconfig"
+    ],
+    "matched_rule": "duplicate_ip"
+  }
+]
